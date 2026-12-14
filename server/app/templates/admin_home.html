@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Admin - Employee Agent{% endblock %}
+{% block body %}
+<header class="topbar">
+  <nav class="nav">
+    <a href="/admin">Home</a>
+  </nav>
+  <form method="post" action="/admin/logout">
+    <button type="submit" class="link-btn">Sign out</button>
+  </form>
+</header>
+<main class="container">
+  <h1>Admin Home</h1>
+  <p>Signed in.</p>
+</main>
+{% endblock %}
