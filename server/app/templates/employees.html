@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Employees - Employee Agent{% endblock %}
+{% block body %}
+<header class="topbar">
+  <nav class="nav">
+    <a href="/admin">Home</a>
+    <a href="/admin/roles">Roles</a>
+    <a href="/admin/work-sites">Work sites</a>
+    <a href="/admin/employees">Employees</a>
+  </nav>
+  <form method="post" action="/admin/logout">
+    <button type="submit" class="link-btn">Sign out</button>
+  </form>
+</header>
+<main class="container">
+  <h1>Employees</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  {% if roles %}
+  <form method="post" action="/admin/employees">
+    <label for="name">Name</label>
+    <input id="name" name="name" type="text" required>
+    <label for="role_id">Role</label>
+    <select id="role_id" name="role_id" required>
+      {% for role in roles %}
+      <option value="{{ role.id }}">{{ role.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Create employee</button>
+  </form>
+  {% else %}
+  <p>Create a role first before adding employees.</p>
+  {% endif %}
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Role</th>
+        <th>Code</th>
+        <th>Status</th>
+        <th>Last upload</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for emp in employees %}
+      <tr>
+        <td>{{ emp.name }}</td>
+        <td>
+          <form method="post" action="/admin/employees/{{ emp.id }}/role" style="display:inline">
+            <select name="role_id">
+              {% for role in roles %}
+              <option value="{{ role.id }}" {% if role.id == emp.role_id %}selected{% endif %}>{{ role.name }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit">Change</button>
+          </form>
+        </td>
+        <td><code>{{ emp.code }}</code></td>
+        <td>{{ emp.status }}</td>
+        <td>{{ emp.last_upload_at or "Never" }}</td>
+        <td>
+          {% if emp.status == "Active" %}
+          <form method="post" action="/admin/employees/{{ emp.id }}/regenerate" style="display:inline">
+            <button type="submit">Regenerate code</button>
+          </form>
+          <form method="post" action="/admin/employees/{{ emp.id }}/revoke" style="display:inline">
+            <button type="submit">Revoke</button>
+          </form>
+          <form method="post" action="/admin/employees/{{ emp.id }}/left" style="display:inline">
+            <button type="submit">Mark left</button>
+          </form>
+          {% else %}
+          <form method="post" action="/admin/employees/{{ emp.id }}/reenable" style="display:inline">
+            <button type="submit">Re-enable</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</main>
+{% endblock %}

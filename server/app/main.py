@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 
 from app.db import close_pool, init_pool
-from app.routes import admin_auth, health
+from app.routes import admin_auth, admin_manage, health
 
 logger = logging.getLogger("employee_agent")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -37,3 +37,4 @@ async def log_requests(request: Request, call_next):
 
 app.include_router(health.router)
 app.include_router(admin_auth.router)
+app.include_router(admin_manage.router)

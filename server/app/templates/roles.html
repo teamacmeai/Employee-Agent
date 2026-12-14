@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Roles - Employee Agent{% endblock %}
+{% block body %}
+<header class="topbar">
+  <nav class="nav">
+    <a href="/admin">Home</a>
+    <a href="/admin/roles">Roles</a>
+    <a href="/admin/work-sites">Work sites</a>
+    <a href="/admin/employees">Employees</a>
+  </nav>
+  <form method="post" action="/admin/logout">
+    <button type="submit" class="link-btn">Sign out</button>
+  </form>
+</header>
+<main class="container">
+  <h1>Roles</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  <form method="post" action="/admin/roles">
+    <label for="name">New role</label>
+    <input id="name" name="name" type="text" required>
+    <button type="submit">Create role</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Role</th>
+        <th>Employees</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for role in roles %}
+      <tr>
+        <td>{{ role.name }}</td>
+        <td>{{ role.emp_count }}</td>
+        <td>
+          {% if role.emp_count == 0 %}
+          <form method="post" action="/admin/roles/{{ role.id }}/delete">
+            <button type="submit">Delete</button>
+          </form>
+          {% else %}
+          In use
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</main>
+{% endblock %}

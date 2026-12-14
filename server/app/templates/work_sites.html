@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Work sites - Employee Agent{% endblock %}
+{% block body %}
+<header class="topbar">
+  <nav class="nav">
+    <a href="/admin">Home</a>
+    <a href="/admin/roles">Roles</a>
+    <a href="/admin/work-sites">Work sites</a>
+    <a href="/admin/employees">Employees</a>
+  </nav>
+  <form method="post" action="/admin/logout">
+    <button type="submit" class="link-btn">Sign out</button>
+  </form>
+</header>
+<main class="container">
+  <h1>Work sites</h1>
+  <p>Enter a domain like superannotate.com; it also matches its subdomains. Everything else is Other sites.</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  <section>
+    <h2>All roles</h2>
+    <form method="post" action="/admin/work-sites">
+      <input type="hidden" name="role_id" value="">
+      <input name="domain" type="text" placeholder="mail.google.com" required>
+      <button type="submit">Add</button>
+    </form>
+    <ul>
+      {% for site in all_roles_sites %}
+      <li>
+        {{ site.domain }}
+        <form method="post" action="/admin/work-sites/{{ site.id }}/delete" style="display:inline">
+          <button type="submit">Remove</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% for role in roles %}
+  <section>
+    <h2>{{ role.name }}</h2>
+    <form method="post" action="/admin/work-sites">
+      <input type="hidden" name="role_id" value="{{ role.id }}">
+      <input name="domain" type="text" placeholder="superannotate.com" required>
+      <button type="submit">Add</button>
+    </form>
+    <ul>
+      {% for site in role.sites %}
+      <li>
+        {{ site.domain }}
+        <form method="post" action="/admin/work-sites/{{ site.id }}/delete" style="display:inline">
+          <button type="submit">Remove</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</main>
+{% endblock %}
