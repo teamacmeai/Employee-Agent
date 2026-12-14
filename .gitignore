@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Secrets and local files
+.env
+*.local.json
+*.log
+
+# Node and build output
+node_modules/
+dist/
+
+# Tools
+graphify-out/
+COMMITS.md
+prompts.md
+IMPLEMENTATION_PLAN.md

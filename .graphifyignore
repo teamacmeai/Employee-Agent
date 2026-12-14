@@ -1,0 +1,9 @@
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+.git/
+dist/
+graphify-out/
+*.log
+*.local.json
