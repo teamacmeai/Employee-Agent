@@ -24,7 +24,9 @@ def migrate_test_db():
 def clean_db():
     with psycopg.connect(settings.TEST_DATABASE_URL) as conn:
         with conn.cursor() as cur:
-            cur.execute("TRUNCATE TABLE sessions, admins RESTART IDENTITY")
+            cur.execute(
+                "TRUNCATE TABLE site_usage, employees, work_sites, roles, sessions, admins RESTART IDENTITY"
+            )
         conn.commit()
 
 

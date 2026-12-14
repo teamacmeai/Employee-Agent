@@ -1,9 +1,9 @@
 # Progress
 
-Alembic Head: 0002_roles_employees
+Alembic Head: 0003_site_usage
 
 ## Current phase
-PH-02 implemented; (verified). Next: PH-03.
+PH-03 implemented; awaiting user test run and manual check. Next: PH-04.
 
 ## Decisions
 - New repo "Employee Agent". PostgreSQL, FastAPI server on the GPU PC, plain HTTP on the office network, model qwen2.5:7b.
@@ -14,7 +14,7 @@ PH-02 implemented; (verified). Next: PH-03.
 
 
 ## PH-01 Summary
-- **Status:** Implemented; awaiting user test run and manual check.
+- **Status:** Implemented; verified user test run and manual check.
 - **Built:** Project layout, `pydantic-settings` config, `psycopg_pool` wrapper, `/health` & `/health/db`, Alembic `0001_admins_sessions` (`admins`, `sessions`), bcrypt + cookie-session admin auth (`/admin/login`, `/admin/logout`, `/admin`), Origin/Referer check, request logging, CLI (`create-admin`, `change-password`), and `pytest` suite.
 - **Key files:** `.env.example`, `server/requirements.txt`, `server/pyproject.toml`, `server/alembic.ini`, `server/alembic/env.py`, `server/alembic/versions/0001_admins_sessions.py`, `server/app/config.py`, `server/app/db.py`, `server/app/auth.py`, `server/app/cli.py`, `server/app/main.py`, `server/app/routes/health.py`, `server/app/routes/admin_auth.py`, `server/app/templates/{base,login,admin_home}.html`, `server/app/static/style.css`, `server/tests/{conftest,test_auth}.py`.
 - **Routes/Tables:** `GET /health`, `GET /health/db`, `GET/POST /admin/login`, `POST /admin/logout`, `GET /admin`; tables `admins`, `sessions`.
@@ -27,3 +27,11 @@ PH-02 implemented; (verified). Next: PH-03.
 - **Key files:** `server/alembic/versions/0002_roles_employees.py`, `server/app/domains.py`, `server/app/classify.py`, `server/app/routes/admin_manage.py`, `server/app/main.py`, `server/app/templates/{admin_home,roles,work_sites,employees}.html`, `server/tests/{test_domains_classify,test_admin_manage}.py`.
 - **Routes/Tables:** `GET/POST /admin/roles`, `POST /admin/roles/{id}/delete`, `GET/POST /admin/work-sites`, `POST /admin/work-sites/{id}/delete`, `GET/POST /admin/employees`, `POST /admin/employees/{id}/{regenerate,revoke,reenable,left,role}`; tables `roles`, `work_sites`, `employees`.
 - **Verification:** `cd server; alembic upgrade head`, `cd server; pytest`, plus manual check on `/admin/roles`, `/admin/work-sites`, `/admin/employees`.
+
+## PH-03 Summary
+- **Status:** Implemented; verified user test run and manual check.
+- **Built:** Migration `0003_site_usage` (`site_usage` table + `(day)` index), `GET /api/me`, `POST /api/usage` with payload validation, `GREATEST` upsert, `employees.last_upload_at` update, in-memory per-IP wrong-code limiter (30/10min -> 429), `scripts/simulate_upload.ps1`, and `pytest` suite.
+- **Key files:** `server/alembic/versions/0003_site_usage.py`, `server/app/rate_limit.py`, `server/app/usage.py`, `server/app/routes/api.py`, `server/app/main.py`, `scripts/simulate_upload.ps1`, `server/tests/test_api_usage.py`.
+- **Routes/Tables:** `GET /api/me`, `POST /api/usage`; table `site_usage`.
+- **Verification:** `cd server; alembic upgrade head`, `cd server; pytest`, plus manual check with `scripts/simulate_upload.ps1`.
+- **Assumptions/Notes:** No CORS headers added (per plan, only add if `OPTIONS` requests arrive from the extension).
