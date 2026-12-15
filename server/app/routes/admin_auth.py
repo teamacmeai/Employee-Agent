@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 
 import psycopg
@@ -13,6 +14,7 @@ from app.auth import (
     verify_password,
 )
 from app.db import get_conn
+from app.usage_queries import query_today_dashboard
 
 router = APIRouter()
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parent.parent / "templates"))
@@ -80,5 +82,12 @@ def admin_logout(
 def admin_home(
     request: Request,
     _admin: dict = Depends(require_admin),
+    conn: psycopg.Connection = Depends(get_conn),
 ):
-    return templates.TemplateResponse(request, "admin_home.html", {})
+    today = date.today()
+    dashboard_rows = query_today_dashboard(conn, today)
+    return templates.TemplateResponse(
+        request,
+        "admin_home.html",
+        {"today": today.isoformat(), "dashboard_rows": dashboard_rows},
+    )

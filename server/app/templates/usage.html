@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Usage - Employee Agent{% endblock %}
+{% block body %}
+<header class="topbar">
+  <nav class="nav">
+    <a href="/admin">Home</a>
+    <a href="/admin/usage">Usage</a>
+    <a href="/admin/roles">Roles</a>
+    <a href="/admin/work-sites">Work sites</a>
+    <a href="/admin/employees">Employees</a>
+  </nav>
+  <form method="post" action="/admin/logout">
+    <button type="submit" class="link-btn">Sign out</button>
+  </form>
+</header>
+<main class="container">
+  <h1>Usage</h1>
+  <form method="get" action="/admin/usage" class="filters">
+    <label>From <input type="date" name="date_from" value="{{ filters.date_from }}"></label>
+    <label>To <input type="date" name="date_to" value="{{ filters.date_to }}"></label>
+    <label>Role
+      <select name="role_id">
+        <option value="">All roles</option>
+        {% for r in roles %}
+        <option value="{{ r.id }}" {% if filters.role_id == r.id %}selected{% endif %}>{{ r.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Employee
+      <select name="employee_id">
+        <option value="">All employees</option>
+        {% for e in employees %}
+        <option value="{{ e.id }}" {% if filters.employee_id == e.id %}selected{% endif %}>{{ e.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Site contains <input type="text" name="site" value="{{ filters.site }}" placeholder="e.g. google"></label>
+    <label>Group
+      <select name="group">
+        <option value="all" {% if filters.group == "all" %}selected{% endif %}>All</option>
+        <option value="work" {% if filters.group == "work" %}selected{% endif %}>Work sites</option>
+        <option value="other" {% if filters.group == "other" %}selected{% endif %}>Other sites</option>
+      </select>
+    </label>
+    <label>Min minutes <input type="number" name="min_minutes" min="0" value="{{ filters.min_minutes }}"></label>
+    <label>Sort
+      <select name="sort">
+        <option value="time" {% if filters.sort == "time" %}selected{% endif %}>Time</option>
+        <option value="day" {% if filters.sort == "day" %}selected{% endif %}>Day</option>
+      </select>
+    </label>
+    <button type="submit">Filter</button>
+    <button type="submit" name="format" value="csv">Download CSV</button>
+  </form>
+
+  {% if result.truncated %}
+  <p class="notice">Showing first 1000 rows (of {{ result.total_rows }}). Narrow filters to see all results.</p>
+  {% endif %}
+
+  <table>
+    <thead>
+      <tr>
+        <th>Employee</th>
+        <th>Role</th>
+        <th>Day</th>
+        <th>Site</th>
+        <th>Time</th>
+        <th>Group</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in result.rows %}
+      <tr>
+        <td>{{ row.employee_name }}</td>
+        <td>{{ row.role_name }}</td>
+        <td>{{ row.day }}</td>
+        <td>{{ row.site }}</td>
+        <td>{{ row.time_hm }}</td>
+        <td>{{ row.group }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">No usage rows match the filters.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th colspan="4">Total</th>
+        <th>{{ result.total_hm }}</th>
+        <th></th>
+      </tr>
+    </tfoot>
+  </table>
+
+  <h2>By site (top 20)</h2>
+  <table>
+    <thead>
+      <tr><th>Site</th><th>Group</th><th>Time</th></tr>
+    </thead>
+    <tbody>
+      {% for s in result.by_site %}
+      <tr><td>{{ s.site }}</td><td>{{ s.group }}</td><td>{{ s.time_hm }}</td></tr>
+      {% else %}
+      <tr><td colspan="3">No data.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>By employee</h2>
+  <table>
+    <thead>
+      <tr><th>Employee</th><th>Role</th><th>Work time</th><th>Other time</th><th>Total</th></tr>
+    </thead>
+    <tbody>
+      {% for e in result.by_employee %}
+      <tr>
+        <td>{{ e.employee_name }}</td>
+        <td>{{ e.role_name }}</td>
+        <td>{{ e.work_hm }}</td>
+        <td>{{ e.other_hm }}</td>
+        <td>{{ e.total_hm }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No data.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</main>
+{% endblock %}

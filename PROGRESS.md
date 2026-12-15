@@ -3,7 +3,7 @@
 Alembic Head: 0003_site_usage
 
 ## Current phase
-PH-04 implemented (M1–M3); verified `node --test` and manual check. Next: PH-05.
+PH-05 implemented; verified user `pytest` run and manual check. Next: PH-06.
 
 ## Decisions
 - New repo "Employee Agent". PostgreSQL, FastAPI server on the GPU PC, plain HTTP on the office network, model qwen2.5:7b.
@@ -42,3 +42,10 @@ PH-04 implemented (M1–M3); verified `node --test` and manual check. Next: PH-0
 - **Key files:** `extension/manifest.json`, `extension/config.js`, `extension/background.js`, `extension/popup.html`, `extension/popup.js`, `extension/lib/host.js`, `extension/lib/timer.js`, `extension/tests/extension.test.js`, `scripts/package_extension.ps1`, `docs/EXTENSION_INSTALL.md`.
 - **Routes/Tables:** None added (uses `GET /api/me` and `POST /api/usage`).
 - **Verification:** `cd extension; node --test`, `.\scripts\package_extension.ps1 -ServerUrl http://localhost:8000`, and manual check in Chrome + one more Chromium browser (Brave or Edge).
+
+## PH-05 Summary
+- **Status:** Implemented; verified user `pytest` run and manual check.
+- **Built:** `/admin/usage` GET filter page (date range, role, employee, site contains, group, min minutes, sort, 1000-row cap with notice, totals, top-20 by site, by employee), `?format=csv` download with formula-injection quoting, `/admin` today dashboard (Work/Other time, last upload, no-upload-today marker), `scripts/seed_demo.py` (`ALLOW_SEED=1` guard), and `pytest` suite.
+- **Key files:** `server/app/usage_queries.py`, `server/app/routes/admin_usage.py`, `server/app/routes/admin_auth.py`, `server/app/main.py`, `server/app/templates/usage.html`, `server/app/templates/admin_home.html`, `scripts/seed_demo.py`, `server/tests/test_admin_usage.py`.
+- **Routes/Tables:** `GET /admin/usage` (and `?format=csv`), updated `GET /admin`; no new tables.
+- **Verification:** `cd server; pytest`, `ALLOW_SEED=1 python scripts/seed_demo.py`, and manual check on `/admin` and `/admin/usage`.

@@ -4,6 +4,7 @@
 <header class="topbar">
   <nav class="nav">
     <a href="/admin">Home</a>
+    <a href="/admin/usage">Usage</a>
     <a href="/admin/roles">Roles</a>
     <a href="/admin/work-sites">Work sites</a>
     <a href="/admin/employees">Employees</a>
@@ -13,7 +14,33 @@
   </form>
 </header>
 <main class="container">
-  <h1>Admin Home</h1>
-  <p>Signed in.</p>
+  <h1>Admin Home — Today's Dashboard ({{ today }})</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>Employee</th>
+        <th>Role</th>
+        <th>Work time</th>
+        <th>Other time</th>
+        <th>Last upload</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in dashboard_rows %}
+      <tr>
+        <td>{{ row.name }}</td>
+        <td>{{ row.role_name }}</td>
+        <td>{{ row.work_hm }}</td>
+        <td>{{ row.other_hm }}</td>
+        <td>
+          {{ row.last_upload }}
+          {% if row.no_upload_today %}<strong>(No upload today)</strong>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No active employees.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </main>
 {% endblock %}
