@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Employee Agent</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      margin: 12px;
+      width: 280px;
+      color: #1f2937;
+    }
+    h1 {
+      font-size: 15px;
+      margin: 0 0 8px 0;
+    }
+    .notice {
+      font-size: 12px;
+      color: #4b5563;
+      background: #f3f4f6;
+      padding: 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      font-size: 14px;
+      margin-bottom: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+    }
+    button {
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      background: #2563eb;
+      color: #ffffff;
+    }
+    button.secondary {
+      background: #ffffff;
+      color: #374151;
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .error {
+      color: #b91c1c;
+    }
+    .ok {
+      color: #065f46;
+      font-weight: 600;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Employee Agent</h1>
+
+  <div id="setup-view" class="hidden">
+    <div class="notice">
+      This extension records active time per website hostname only (never URLs, paths, or page titles) and sends totals to your company server.
+    </div>
+    <form id="code-form">
+      <label for="code-input">6-digit employee code</label>
+      <input id="code-input" type="text" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off">
+      <button id="save-btn" type="submit">Save</button>
+    </form>
+  </div>
+
+  <div id="connected-view" class="hidden">
+    <div id="connected-text" class="ok"></div>
+    <div id="last-upload" class="status"></div>
+    <ul id="today-list" style="padding-left: 16px; margin: 8px 0; font-size: 12px;"></ul>
+    <div style="margin-top: 10px;">
+      <button id="clear-btn" type="button" class="secondary">Clear code</button>
+    </div>
+  </div>
+
+  <div id="status-msg" class="status"></div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

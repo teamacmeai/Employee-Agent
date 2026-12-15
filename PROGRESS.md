@@ -3,7 +3,7 @@
 Alembic Head: 0003_site_usage
 
 ## Current phase
-PH-03 implemented; awaiting user test run and manual check. Next: PH-04.
+PH-04 implemented (M1–M3); verified `node --test` and manual check. Next: PH-05.
 
 ## Decisions
 - New repo "Employee Agent". PostgreSQL, FastAPI server on the GPU PC, plain HTTP on the office network, model qwen2.5:7b.
@@ -35,3 +35,10 @@ PH-03 implemented; awaiting user test run and manual check. Next: PH-04.
 - **Routes/Tables:** `GET /api/me`, `POST /api/usage`; table `site_usage`.
 - **Verification:** `cd server; alembic upgrade head`, `cd server; pytest`, plus manual check with `scripts/simulate_upload.ps1`.
 - **Assumptions/Notes:** No CORS headers added (per plan, only add if `OPTIONS` requests arrive from the extension).
+
+## PH-04 Summary
+- **Status:** Implemented (M1–M3); verified user `node --test` and browser manual check.
+- **Built:** Static Manifest V3 extension (`tabs`, `idle`, `alarms`, `storage`), `lib/host.js` (`http`/`https` hostname extraction, incognito skipped), `lib/timer.js` (focused/active/3-min idle or audible, 120s tick cap, 14-day retention), `background.js` (1-min tick, 5-min `POST /api/usage` upload, `401` badge `!`), `popup.html`/`popup.js` (`textContent` only, 6-digit code setup, top-10 today totals, last upload time, Clear code), `scripts/package_extension.ps1`, `docs/EXTENSION_INSTALL.md`, and `node --test` suite.
+- **Key files:** `extension/manifest.json`, `extension/config.js`, `extension/background.js`, `extension/popup.html`, `extension/popup.js`, `extension/lib/host.js`, `extension/lib/timer.js`, `extension/tests/extension.test.js`, `scripts/package_extension.ps1`, `docs/EXTENSION_INSTALL.md`.
+- **Routes/Tables:** None added (uses `GET /api/me` and `POST /api/usage`).
+- **Verification:** `cd extension; node --test`, `.\scripts\package_extension.ps1 -ServerUrl http://localhost:8000`, and manual check in Chrome + one more Chromium browser (Brave or Edge).

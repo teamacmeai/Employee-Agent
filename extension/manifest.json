@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Employee Agent",
+  "version": "0.1.0",
+  "description": "Measures active time per website hostname.",
+  "permissions": [
+    "tabs",
+    "idle",
+    "alarms",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost:8000/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Employee Agent"
+  }
+}
