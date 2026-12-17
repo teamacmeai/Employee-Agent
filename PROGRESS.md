@@ -1,9 +1,9 @@
 # Progress
 
-Alembic Head: 0003_site_usage
+Alembic Head: 0004_reports
 
 ## Current phase
-PH-05 implemented; verified user `pytest` run and manual check. Next: PH-06.
+PH-06 implemented; verified user `alembic upgrade head`, `pytest`, and manual check. Next: PH-07.
 
 ## Decisions
 - New repo "Employee Agent". PostgreSQL, FastAPI server on the GPU PC, plain HTTP on the office network, model qwen2.5:7b.
@@ -49,3 +49,11 @@ PH-05 implemented; verified user `pytest` run and manual check. Next: PH-06.
 - **Key files:** `server/app/usage_queries.py`, `server/app/routes/admin_usage.py`, `server/app/routes/admin_auth.py`, `server/app/main.py`, `server/app/templates/usage.html`, `server/app/templates/admin_home.html`, `scripts/seed_demo.py`, `server/tests/test_admin_usage.py`.
 - **Routes/Tables:** `GET /admin/usage` (and `?format=csv`), updated `GET /admin`; no new tables.
 - **Verification:** `cd server; pytest`, `ALLOW_SEED=1 python scripts/seed_demo.py`, and manual check on `/admin` and `/admin/usage`.
+
+## PH-06 Summary
+- **Status:** Implemented; verified user `alembic upgrade head`, `pytest`, and manual check.
+- **Built:** Migration `0004_reports` (`reports`, `job_runs`), `daily_facts` (`app/facts.py`), deterministic `render_report_text` (`app/render.py`), `OllamaClient` + `FakeLLM` (`app/clients/ollama.py`), narrative prompt/validator/fallbacks (`app/narrative.py`), report upsert/job runner (`app/reports.py`), 1-minute asyncio lifespan scheduler (`app/main.py`), `/admin/reports` + `/admin/reports/{id}` (`app/routes/admin_reports.py`, `templates/{reports,report_detail}.html`), and `pytest` suite (`tests/test_reports.py`).
+- **Key files:** `server/alembic/versions/0004_reports.py`, `server/app/{facts,render,narrative,reports,main}.py`, `server/app/clients/ollama.py`, `server/app/routes/admin_reports.py`, `server/app/templates/{reports,report_detail,admin_home}.html`, `server/tests/{conftest,test_reports}.py`.
+- **Routes/Tables:** `GET /admin/reports`, `POST /admin/reports/generate`, `GET /admin/reports/{report_id}`; tables `reports`, `job_runs`.
+- **Verification:** `cd server; alembic upgrade head`, `cd server; pytest`, plus manual check on `/admin/reports`.
+- **Assumptions/Notes:** Scheduler runs `daily_report` after `REPORT_TIME` (18:00) and `daily_refresh` after `REFRESH_TIME` (09:00) in `TIMEZONE`, once per day per `job_runs`.

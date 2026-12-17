@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Reports - Employee Agent{% endblock %}
+{% block body %}
+<header class="topbar">
+  <nav class="nav">
+    <a href="/admin">Home</a>
+    <a href="/admin/usage">Usage</a>
+    <a href="/admin/reports">Reports</a>
+    <a href="/admin/roles">Roles</a>
+    <a href="/admin/work-sites">Work sites</a>
+    <a href="/admin/employees">Employees</a>
+  </nav>
+  <form method="post" action="/admin/logout">
+    <button type="submit" class="link-btn">Sign out</button>
+  </form>
+</header>
+<main class="container">
+  <h1>Reports</h1>
+
+  <section class="card">
+    <h2>Generate daily report</h2>
+    <form method="post" action="/admin/reports/generate" class="inline-form">
+      <label>Date <input type="date" name="day" value="{{ today }}" required></label>
+      <label>Employee
+        <select name="employee_id">
+          <option value="">All employees with data</option>
+          {% for emp in employees %}
+          <option value="{{ emp.id }}">{{ emp.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">Generate daily report</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Filter reports</h2>
+    <form method="get" action="/admin/reports" class="inline-form">
+      <label>Employee
+        <select name="employee_id">
+          <option value="">All</option>
+          {% for emp in employees %}
+          <option value="{{ emp.id }}" {% if filters.employee_id == emp.id %}selected{% endif %}>{{ emp.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Kind
+        <select name="kind">
+          <option value="">All</option>
+          <option value="daily" {% if filters.kind == "daily" %}selected{% endif %}>daily</option>
+          <option value="monthly" {% if filters.kind == "monthly" %}selected{% endif %}>monthly</option>
+          <option value="range" {% if filters.kind == "range" %}selected{% endif %}>range</option>
+        </select>
+      </label>
+      <label>From <input type="date" name="date_from" value="{{ filters.date_from }}"></label>
+      <label>To <input type="date" name="date_to" value="{{ filters.date_to }}"></label>
+      <button type="submit">Apply</button>
+    </form>
+  </section>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Employee</th>
+        <th>Kind</th>
+        <th>Period</th>
+        <th>Total</th>
+        <th>Work</th>
+        <th>Other</th>
+        <th>Narrative</th>
+        <th>Generated</th>
+        <th>View</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in reports %}
+      <tr>
+        <td>{{ r.employee_name }}</td>
+        <td>{{ r.kind }}</td>
+        <td>{{ r.period_start }}{% if r.period_end != r.period_start %} to {{ r.period_end }}{% endif %}</td>
+        <td>{{ r.facts.total_formatted }}</td>
+        <td>{{ r.facts.work_formatted }} ({{ r.facts.work_share_formatted }})</td>
+        <td>{{ r.facts.other_formatted }}</td>
+        <td>{{ r.narrative_status }}</td>
+        <td>{{ r.generated_at.strftime("%Y-%m-%d %H:%M") if r.generated_at else "" }}</td>
+        <td><a href="/admin/reports/{{ r.id }}">Open</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9">No reports found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</main>
+{% endblock %}

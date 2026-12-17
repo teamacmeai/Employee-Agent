@@ -25,7 +25,7 @@ def clean_db():
     with psycopg.connect(settings.TEST_DATABASE_URL) as conn:
         with conn.cursor() as cur:
             cur.execute(
-                "TRUNCATE TABLE site_usage, employees, work_sites, roles, sessions, admins RESTART IDENTITY"
+                "TRUNCATE TABLE job_runs, reports, site_usage, employees, work_sites, roles, sessions, admins RESTART IDENTITY"
             )
         conn.commit()
 

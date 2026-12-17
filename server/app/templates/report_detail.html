@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Report #{{ report.id }} - Employee Agent{% endblock %}
+{% block body %}
+<header class="topbar">
+  <nav class="nav">
+    <a href="/admin">Home</a>
+    <a href="/admin/usage">Usage</a>
+    <a href="/admin/reports">Reports</a>
+    <a href="/admin/roles">Roles</a>
+    <a href="/admin/work-sites">Work sites</a>
+    <a href="/admin/employees">Employees</a>
+  </nav>
+  <form method="post" action="/admin/logout">
+    <button type="submit" class="link-btn">Sign out</button>
+  </form>
+</header>
+<main class="container">
+  <p><a href="/admin/reports">&larr; Back to Reports</a></p>
+  <h1>{{ report.kind|capitalize }} Report: {{ report.employee_name }} ({{ report.period_start }})</h1>
+  <p>
+    Narrative status: <strong>{{ report.narrative_status }}</strong> |
+    Model: <strong>{{ report.model }}</strong> |
+    Generated: {{ report.generated_at.strftime("%Y-%m-%d %H:%M") if report.generated_at else "" }}
+  </p>
+
+  <section class="card">
+    <h2>Report Text</h2>
+    <pre>{{ rendered_text }}</pre>
+  </section>
+</main>
+{% endblock %}
