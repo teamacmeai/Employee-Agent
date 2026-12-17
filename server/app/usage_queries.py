@@ -232,3 +232,50 @@ def query_today_dashboard(conn: psycopg.Connection, today: date) -> list[dict[st
             "no_upload_today": not uploaded_today,
         })
     return dashboard
+
+
+def query_employee_today(
+    conn: psycopg.Connection,
+    employee_id: int,
+    role_id: int | None,
+    today: date,
+) -> dict[str, Any]:
+    global_rules, role_rules = load_work_rules_by_role(conn)
+    rules = global_rules + role_rules.get(role_id, []) if role_id else global_rules
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT host, SUM(seconds)::int AS total_seconds
+            FROM site_usage
+            WHERE employee_id = %s AND day = %s
+            GROUP BY host
+            ORDER BY total_seconds DESC, host ASC
+            """,
+            (employee_id, today),
+        )
+        rows = cur.fetchall()
+
+    work_sites: list[dict[str, Any]] = []
+    other_sites: list[dict[str, Any]] = []
+    work_sec = 0
+    other_sec = 0
+    for host, sec in rows:
+        entry = {"host": host, "seconds": sec, "hm": format_hm(sec)}
+        if is_work(host, rules):
+            work_sites.append(entry)
+            work_sec += sec
+        else:
+            other_sites.append(entry)
+            other_sec += sec
+
+    total_sec = work_sec + other_sec
+    return {
+        "work_sites": work_sites,
+        "other_sites": other_sites,
+        "work_seconds": work_sec,
+        "other_seconds": other_sec,
+        "total_seconds": total_sec,
+        "work_hm": format_hm(work_sec),
+        "other_hm": format_hm(other_sec),
+        "total_hm": format_hm(total_sec),
+    }

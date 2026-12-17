@@ -3,7 +3,7 @@
 Alembic Head: 0004_reports
 
 ## Current phase
-PH-06 implemented; verified user `alembic upgrade head`, `pytest`, and manual check. Next: PH-07.
+PH-07 implemented; verified user `pytest` and manual check. Next: PH-08.
 
 ## Decisions
 - New repo "Employee Agent". PostgreSQL, FastAPI server on the GPU PC, plain HTTP on the office network, model qwen2.5:7b.
@@ -57,3 +57,11 @@ PH-06 implemented; verified user `alembic upgrade head`, `pytest`, and manual ch
 - **Routes/Tables:** `GET /admin/reports`, `POST /admin/reports/generate`, `GET /admin/reports/{report_id}`; tables `reports`, `job_runs`.
 - **Verification:** `cd server; alembic upgrade head`, `cd server; pytest`, plus manual check on `/admin/reports`.
 - **Assumptions/Notes:** Scheduler runs `daily_report` after `REPORT_TIME` (18:00) and `daily_refresh` after `REFRESH_TIME` (09:00) in `TIMEZONE`, once per day per `job_runs`.
+
+## PH-07 Summary
+- **Status:** Implemented; verified user `pytest` and manual check.
+- **Built:** `require_employee` dependency (`app/auth.py`, signs out revoked/left employees on next request), `query_employee_today` (`app/usage_queries.py`), employee portal routes (`app/routes/employee_portal.py`), Jinja templates (`employee_{login,today,reports,report_detail}.html`), and `pytest` suite (`tests/test_employee_portal.py`).
+- **Key files:** `server/app/auth.py`, `server/app/usage_queries.py`, `server/app/routes/employee_portal.py`, `server/app/main.py`, `server/app/templates/employee_{login,today,reports,report_detail}.html`, `server/tests/test_employee_portal.py`.
+- **Routes/Tables:** `GET/POST /login`, `POST /logout`, `GET /`, `GET /today`, `GET /reports`, `GET /reports/{report_id}`; no new tables.
+- **Verification:** `cd server; pytest`, plus manual check on `/login`, `/today`, `/reports`, and revoking code in `/admin/employees`.
+- **Assumptions/Notes:** Tests not run by agent per user instruction.

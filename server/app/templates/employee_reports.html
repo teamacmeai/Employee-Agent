@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My Reports - {{ employee.name }}{% endblock %}
+{% block body %}
+<nav class="nav">
+  <a href="/today">Today</a>
+  <a href="/reports">My reports</a>
+  <span class="nav-user">{{ employee.name }} ({{ employee.role_name }})</span>
+  <form method="post" action="/logout" class="inline-form">
+    <button type="submit">Sign out</button>
+  </form>
+</nav>
+<main class="container">
+  <h1>My reports</h1>
+  {% if reports %}
+    <table>
+      <thead>
+        <tr><th>Kind</th><th>Period</th><th>Work</th><th>Other</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in reports %}
+          <tr>
+            <td>{{ r.kind }}</td>
+            <td>{{ r.period_start }} to {{ r.period_end }}</td>
+            <td>{{ r.work_hm }}</td>
+            <td>{{ r.other_hm }}</td>
+            <td><a href="/reports/{{ r.id }}">View</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No reports yet.</p>
+  {% endif %}
+</main>
+{% endblock %}

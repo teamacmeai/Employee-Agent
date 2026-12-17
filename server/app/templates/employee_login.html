@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Employee Login{% endblock %}
+{% block body %}
+<main class="container">
+  <h1>Employee Login</h1>
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% endif %}
+  <form method="post" action="/login">
+    <label for="code">6-digit code</label>
+    <input id="code" name="code" type="text" inputmode="numeric" maxlength="6" required autofocus>
+    <button type="submit">Sign in</button>
+  </form>
+</main>
+{% endblock %}

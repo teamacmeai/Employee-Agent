@@ -58,6 +58,33 @@ def require_admin(
     return session
 
 
+def require_employee(
+    request: Request,
+    conn: psycopg.Connection = Depends(get_conn),
+) -> dict:
+    session_id = request.cookies.get("session_id")
+    if not session_id:
+        raise HTTPException(status_code=303, headers={"Location": "/login"})
+    session = get_session(conn, session_id)
+    if session is None or session["kind"] != "employee":
+        raise HTTPException(status_code=303, headers={"Location": "/login"})
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT e.id, e.name, e.role_id, r.name, e.revoked_at, e.left_at
+            FROM employees e
+            JOIN roles r ON r.id = e.role_id
+            WHERE e.id = %s
+            """,
+            (session["user_id"],),
+        )
+        row = cur.fetchone()
+    if row is None or row[4] is not None or row[5] is not None:
+        delete_session(conn, session_id)
+        raise HTTPException(status_code=303, headers={"Location": "/login"})
+    return {"id": row[0], "name": row[1], "role_id": row[2], "role_name": row[3]}
+
+
 def verify_origin(request: Request) -> None:
     host = request.headers.get("host") or request.url.netloc
     origin = request.headers.get("origin")
