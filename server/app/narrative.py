@@ -2,7 +2,7 @@ import re
 from typing import Any, Protocol
 
 from app.clients.ollama import OllamaUnavailableError
-from app.render import render_report_text
+from app.render import render_summary_text
 
 BANNED_WORDS = frozenset(
     {
@@ -86,7 +86,7 @@ def generate_narrative(
     if not enabled:
         return None, "disabled"
 
-    facts_text = render_report_text(facts)
+    facts_text = render_summary_text(facts)
     prompt = build_narrative_prompt(facts_text)
 
     for _ in range(2):

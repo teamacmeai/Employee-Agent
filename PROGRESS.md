@@ -3,7 +3,7 @@
 Alembic Head: 0004_reports
 
 ## Current phase
-PH-07 implemented; verified user `pytest` and manual check. Next: PH-08.
+PH-08 implemented (verified user `pytest` run and manual check). Next: PH-09.
 
 ## Decisions
 - New repo "Employee Agent". PostgreSQL, FastAPI server on the GPU PC, plain HTTP on the office network, model qwen2.5:7b.
@@ -64,4 +64,12 @@ PH-07 implemented; verified user `pytest` and manual check. Next: PH-08.
 - **Key files:** `server/app/auth.py`, `server/app/usage_queries.py`, `server/app/routes/employee_portal.py`, `server/app/main.py`, `server/app/templates/employee_{login,today,reports,report_detail}.html`, `server/tests/test_employee_portal.py`.
 - **Routes/Tables:** `GET/POST /login`, `POST /logout`, `GET /`, `GET /today`, `GET /reports`, `GET /reports/{report_id}`; no new tables.
 - **Verification:** `cd server; pytest`, plus manual check on `/login`, `/today`, `/reports`, and revoking code in `/admin/employees`.
+- **Assumptions/Notes:** Tests not run by agent per user instruction.
+
+## PH-08 Summary
+- **Status:** Implemented (verified user `pytest` and manual check).
+- **Built:** `range_facts` and `monthly_facts` (`app/facts.py`) with active days, avg/active day, top 15 sites, day-by-day table, and plain-number previous-month diff; `render_summary_text` + monthly/range `render_report_text` (`app/render.py`); summary-only narrative prompt (`app/narrative.py`); `generate_monthly_report`, `generate_range_report`, and 1st-of-month `monthly_report` scheduler job (`app/reports.py`); `/admin/reports/generate-monthly` and `/admin/reports/generate-range` routes/forms (`app/routes/admin_reports.py`, `templates/{reports,report_detail}.html`); and `pytest` tests (`tests/test_reports.py`).
+- **Key files:** `server/app/facts.py`, `server/app/render.py`, `server/app/narrative.py`, `server/app/reports.py`, `server/app/routes/admin_reports.py`, `server/app/templates/{reports,report_detail}.html`, `server/tests/test_reports.py`.
+- **Routes/Tables:** `POST /admin/reports/generate-monthly`, `POST /admin/reports/generate-range`; no new tables.
+- **Verification:** `cd server; pytest`, plus manual check on `/admin/reports` vs `/admin/usage`.
 - **Assumptions/Notes:** Tests not run by agent per user instruction.

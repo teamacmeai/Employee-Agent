@@ -34,6 +34,39 @@
   </section>
 
   <section class="card">
+    <h2>Generate monthly report</h2>
+    <form method="post" action="/admin/reports/generate-monthly" class="inline-form">
+      <label>Month <input type="month" name="month" value="{{ current_month }}" required></label>
+      <label>Employee
+        <select name="employee_id">
+          <option value="">All employees with data</option>
+          {% for emp in employees %}
+          <option value="{{ emp.id }}">{{ emp.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">Generate monthly report</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Generate range report</h2>
+    <form method="post" action="/admin/reports/generate-range" class="inline-form">
+      <label>Start <input type="date" name="start" value="{{ today }}" required></label>
+      <label>End <input type="date" name="end" value="{{ today }}" required></label>
+      <label>Employee
+        <select name="employee_id">
+          <option value="">All employees with data</option>
+          {% for emp in employees %}
+          <option value="{{ emp.id }}">{{ emp.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">Generate range report</button>
+    </form>
+  </section>
+
+  <section class="card">
     <h2>Filter reports</h2>
     <form method="get" action="/admin/reports" class="inline-form">
       <label>Employee

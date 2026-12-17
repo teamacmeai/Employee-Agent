@@ -16,7 +16,7 @@
 </header>
 <main class="container">
   <p><a href="/admin/reports">&larr; Back to Reports</a></p>
-  <h1>{{ report.kind|capitalize }} Report: {{ report.employee_name }} ({{ report.period_start }})</h1>
+  <h1>{{ report.kind|capitalize }} Report: {{ report.employee_name }} ({{ report.period_start }}{% if report.period_end != report.period_start %} to {{ report.period_end }}{% endif %})</h1>
   <p>
     Narrative status: <strong>{{ report.narrative_status }}</strong> |
     Model: <strong>{{ report.model }}</strong> |

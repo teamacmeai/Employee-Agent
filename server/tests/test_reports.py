@@ -211,3 +211,143 @@ def test_admin_reports_routes(client, db_conn):
         assert "Alice" in list_resp.text
     finally:
         settings.NARRATIVE_ENABLED = old_enabled
+
+
+def test_monthly_facts_partial_empty_and_leap_year(db_conn):
+    from app.facts import monthly_facts
+
+    emp_id, _ = _seed_employee_with_usage(db_conn, date(2024, 2, 29))
+    # Empty month
+    empty = monthly_facts(db_conn, emp_id, 2024, 1)
+    assert empty["total_seconds"] == 0
+    assert empty["active_days"] == 0
+    assert empty["avg_active_day_seconds"] == 0
+    assert len(empty["days"]) == 31
+    assert empty["prev_month"]["has_prev_data"] is False
+
+    # Leap year Feb 2024 (29 days) with partial usage on Feb 29 (7200s from seed)
+    feb = monthly_facts(db_conn, emp_id, 2024, 2)
+    assert len(feb["days"]) == 29
+    assert feb["active_days"] == 1
+    assert feb["total_seconds"] == 7200
+    assert feb["avg_active_day_seconds"] == 7200
+    assert feb["prev_month"]["has_prev_data"] is False
+
+
+def test_monthly_facts_prev_month_comparison(db_conn):
+    from app.facts import monthly_facts
+
+    emp_id, _ = _seed_employee_with_usage(db_conn, date(2025, 2, 10))
+    with db_conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO site_usage (employee_id, install_id, day, host, seconds)
+            VALUES
+              (%s, 'inst-1', '2025-03-05', 'superannotate.com', 7200),
+              (%s, 'inst-1', '2025-03-06', 'youtube.com', 3600)
+            """,
+            (emp_id, emp_id),
+        )
+    db_conn.commit()
+
+    mar = monthly_facts(db_conn, emp_id, 2025, 3)
+    assert mar["total_seconds"] == 10800
+    assert mar["active_days"] == 2
+    assert mar["prev_month"]["has_prev_data"] is True
+    assert mar["prev_month"]["total_diff_seconds"] == 3600
+    assert mar["prev_month"]["work_diff_seconds"] == 1800
+    assert mar["prev_month"]["other_diff_seconds"] == 1800
+
+
+def test_range_facts_boundaries_and_top15(db_conn):
+    from app.facts import range_facts
+
+    emp_id, _ = _seed_employee_with_usage(db_conn, date(2025, 4, 1))
+    with db_conn.cursor() as cur:
+        # 16 sites inside range [2025-04-02, 2025-04-04]
+        for i in range(16):
+            cur.execute(
+                "INSERT INTO site_usage (employee_id, install_id, day, host, seconds) VALUES (%s, 'inst-1', '2025-04-02', %s, %s)",
+                (emp_id, f"site{i:02d}.com", (20 - i) * 60),
+            )
+    db_conn.commit()
+
+    facts = range_facts(db_conn, emp_id, date(2025, 4, 2), date(2025, 4, 4))
+    assert len(facts["days"]) == 3
+    assert facts["active_days"] == 1
+    assert len(facts["top_sites"]) == 15
+    assert all(s["host"] != "superannotate.com" for s in facts["top_sites"])
+    assert facts["days"][0]["top_site"] == "site00.com"
+
+
+def test_monthly_and_range_regeneration_idempotent(db_conn):
+    from app.reports import generate_monthly_report, generate_range_report
+
+    emp_id, _ = _seed_employee_with_usage(db_conn, date(2025, 5, 1))
+    fake = FakeLLM(["Total time was 2 h 0 m. Active days: 1."])
+
+    m1 = generate_monthly_report(db_conn, emp_id, 2025, 5, llm_client=fake, narrative_enabled=True)
+    m2 = generate_monthly_report(db_conn, emp_id, 2025, 5, llm_client=fake, narrative_enabled=True)
+    assert m1 == m2
+
+    r1 = generate_range_report(db_conn, emp_id, date(2025, 5, 1), date(2025, 5, 7), llm_client=fake, narrative_enabled=True)
+    r2 = generate_range_report(db_conn, emp_id, date(2025, 5, 1), date(2025, 5, 7), llm_client=fake, narrative_enabled=True)
+    assert r1 == r2
+
+
+def test_scheduler_runs_monthly_report_on_first(db_conn):
+    from app.reports import query_reports
+
+    emp_id, _ = _seed_employee_with_usage(db_conn, date(2025, 5, 15))
+
+    old_enabled = settings.NARRATIVE_ENABLED
+    settings.NARRATIVE_ENABLED = False
+    try:
+        now_first = datetime(2025, 6, 1, 9, 5, tzinfo=ZoneInfo(settings.TIMEZONE))
+        ran1 = run_scheduled_jobs_once(db_conn, now_first)
+        assert "monthly_report" in ran1
+        ran2 = run_scheduled_jobs_once(db_conn, now_first)
+        assert "monthly_report" not in ran2
+
+        monthly_reports = query_reports(db_conn, employee_id=emp_id, kind="monthly")
+        assert len(monthly_reports) == 1
+        assert monthly_reports[0]["period_start"] == date(2025, 5, 1)
+    finally:
+        settings.NARRATIVE_ENABLED = old_enabled
+
+
+def test_admin_generate_monthly_and_range_routes(client, db_conn):
+    emp_id, _ = _seed_employee_with_usage(db_conn, date(2025, 6, 10))
+    with db_conn.cursor() as cur:
+        cur.execute(
+            "INSERT INTO admins (username, password_hash) VALUES ('admin', %s)",
+            (hash_password("secret123"),),
+        )
+    db_conn.commit()
+
+    client.post(
+        "/admin/login",
+        data={"username": "admin", "password": "secret123"},
+        follow_redirects=False,
+    )
+
+    old_enabled = settings.NARRATIVE_ENABLED
+    settings.NARRATIVE_ENABLED = False
+    try:
+        res_m = client.post(
+            "/admin/reports/generate-monthly",
+            data={"month": "2025-06", "employee_id": str(emp_id)},
+            follow_redirects=False,
+        )
+        assert res_m.status_code == 303
+        assert res_m.headers["location"].startswith("/admin/reports/")
+
+        res_r = client.post(
+            "/admin/reports/generate-range",
+            data={"start": "2025-06-01", "end": "2025-06-15", "employee_id": str(emp_id)},
+            follow_redirects=False,
+        )
+        assert res_r.status_code == 303
+        assert res_r.headers["location"].startswith("/admin/reports/")
+    finally:
+        settings.NARRATIVE_ENABLED = old_enabled

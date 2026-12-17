@@ -1,3 +1,4 @@
+import calendar
 from datetime import date, datetime, time, timedelta
 import json
 from typing import Any
@@ -6,7 +7,7 @@ import psycopg
 
 from app.clients.ollama import OllamaClient
 from app.config import settings
-from app.facts import daily_facts
+from app.facts import daily_facts, monthly_facts, range_facts
 from app.narrative import LLMClient, generate_narrative
 
 
@@ -118,6 +119,138 @@ def generate_daily_reports_for_day(
     return report_ids
 
 
+def generate_monthly_report(
+    conn: psycopg.Connection,
+    employee_id: int,
+    year: int,
+    month: int,
+    *,
+    llm_client: LLMClient | None = None,
+    narrative_enabled: bool | None = None,
+    model: str | None = None,
+) -> int:
+    facts = monthly_facts(conn, employee_id, year, month)
+    enabled = settings.NARRATIVE_ENABLED if narrative_enabled is None else narrative_enabled
+    model_name = model or settings.OLLAMA_MODEL
+    client = llm_client if llm_client is not None else OllamaClient(model=model_name)
+
+    narrative, status = generate_narrative(facts, client, enabled=enabled)
+    last_day = calendar.monthrange(year, month)[1]
+    return upsert_report(
+        conn,
+        employee_id=employee_id,
+        kind="monthly",
+        period_start=date(year, month, 1),
+        period_end=date(year, month, last_day),
+        facts=facts,
+        narrative=narrative,
+        narrative_status=status,
+        model=model_name,
+    )
+
+
+def generate_monthly_reports_for_month(
+    conn: psycopg.Connection,
+    year: int,
+    month: int,
+    *,
+    llm_client: LLMClient | None = None,
+    narrative_enabled: bool | None = None,
+    model: str | None = None,
+) -> list[int]:
+    last_day = calendar.monthrange(year, month)[1]
+    start = date(year, month, 1)
+    end = date(year, month, last_day)
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT DISTINCT employee_id
+            FROM site_usage
+            WHERE day >= %s AND day <= %s
+            ORDER BY employee_id
+            """,
+            (start, end),
+        )
+        emp_ids = [int(r[0]) for r in cur.fetchall()]
+
+    return [
+        generate_monthly_report(
+            conn,
+            emp_id,
+            year,
+            month,
+            llm_client=llm_client,
+            narrative_enabled=narrative_enabled,
+            model=model,
+        )
+        for emp_id in emp_ids
+    ]
+
+
+def generate_range_report(
+    conn: psycopg.Connection,
+    employee_id: int,
+    start: date,
+    end: date,
+    *,
+    llm_client: LLMClient | None = None,
+    narrative_enabled: bool | None = None,
+    model: str | None = None,
+) -> int:
+    facts = range_facts(conn, employee_id, start, end)
+    enabled = settings.NARRATIVE_ENABLED if narrative_enabled is None else narrative_enabled
+    model_name = model or settings.OLLAMA_MODEL
+    client = llm_client if llm_client is not None else OllamaClient(model=model_name)
+
+    narrative, status = generate_narrative(facts, client, enabled=enabled)
+    return upsert_report(
+        conn,
+        employee_id=employee_id,
+        kind="range",
+        period_start=start,
+        period_end=end,
+        facts=facts,
+        narrative=narrative,
+        narrative_status=status,
+        model=model_name,
+    )
+
+
+def generate_range_reports_for_range(
+    conn: psycopg.Connection,
+    start: date,
+    end: date,
+    *,
+    llm_client: LLMClient | None = None,
+    narrative_enabled: bool | None = None,
+    model: str | None = None,
+) -> list[int]:
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT DISTINCT employee_id
+            FROM site_usage
+            WHERE day >= %s AND day <= %s
+            ORDER BY employee_id
+            """,
+            (start, end),
+        )
+        emp_ids = [int(r[0]) for r in cur.fetchall()]
+
+    return [
+        generate_range_report(
+            conn,
+            emp_id,
+            start,
+            end,
+            llm_client=llm_client,
+            narrative_enabled=narrative_enabled,
+            model=model,
+        )
+        for emp_id in emp_ids
+    ]
+
+
 def try_claim_job_run(conn: psycopg.Connection, name: str, run_date: date) -> bool:
     with conn.cursor() as cur:
         cur.execute(
@@ -160,6 +293,15 @@ def run_scheduled_jobs_once(
                 conn, today - timedelta(days=1), llm_client=llm_client
             )
             ran.append("daily_refresh")
+
+        if today.day == 1 and try_claim_job_run(conn, "monthly_report", today):
+            prev_year, prev_month = (
+                (today.year - 1, 12) if today.month == 1 else (today.year, today.month - 1)
+            )
+            generate_monthly_reports_for_month(
+                conn, prev_year, prev_month, llm_client=llm_client
+            )
+            ran.append("monthly_report")
 
     return ran
 
