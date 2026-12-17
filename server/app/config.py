@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     OLLAMA_NUM_PREDICT: int = 300
     OLLAMA_TIMEOUT_SECONDS: int = 120
     NARRATIVE_ENABLED: bool = True
+    RETENTION_DAYS: int = 400
 
 
 settings = Settings()

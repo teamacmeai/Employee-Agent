@@ -3,7 +3,7 @@
 Alembic Head: 0004_reports
 
 ## Current phase
-PH-08 implemented (verified user `pytest` run and manual check). Next: PH-09.
+PH-09 implemented (verified user `pytest` run, pilot pc test remains). Next: PH-10.
 
 ## Decisions
 - New repo "Employee Agent". PostgreSQL, FastAPI server on the GPU PC, plain HTTP on the office network, model qwen2.5:7b.
@@ -66,10 +66,26 @@ PH-08 implemented (verified user `pytest` run and manual check). Next: PH-09.
 - **Verification:** `cd server; pytest`, plus manual check on `/login`, `/today`, `/reports`, and revoking code in `/admin/employees`.
 - **Assumptions/Notes:** Tests not run by agent per user instruction.
 
+## PH-09 Summary
+- **Status:** Implemented (pending user `pytest` run and manual check).
+- **Built:** PowerShell run, startup-task, backup, and restore scripts; plain-language pilot runbook (with acceptance checklist), consent notice draft, admin guide, employee guide, and known-limits doc; `RETENTION_DAYS` setting (default 400) + `python -m app.cli purge`; and `pytest` test (`tests/test_purge.py`).
+- **Key files:** `scripts/{run_server,install_startup_task,backup,restore}.ps1`, `docs/{PILOT_RUNBOOK,CONSENT_NOTICE,ADMIN_GUIDE,EMPLOYEE_GUIDE,KNOWN_LIMITS}.md`, `server/app/{config,cli}.py`, `server/tests/test_purge.py`.
+- **Routes/Tables/Settings:** Setting `RETENTION_DAYS=400`, CLI `python -m app.cli purge`; no new routes or tables.
+- **Verification:** `cd server; pytest`, plus manual check of `run_server.ps1`, `backup.ps1`/`restore.ps1`, and `python -m app.cli purge`.
+- **Assumptions/Notes:** Tests not run by agent per user instruction.
+
 ## PH-08 Summary
 - **Status:** Implemented (verified user `pytest` and manual check).
 - **Built:** `range_facts` and `monthly_facts` (`app/facts.py`) with active days, avg/active day, top 15 sites, day-by-day table, and plain-number previous-month diff; `render_summary_text` + monthly/range `render_report_text` (`app/render.py`); summary-only narrative prompt (`app/narrative.py`); `generate_monthly_report`, `generate_range_report`, and 1st-of-month `monthly_report` scheduler job (`app/reports.py`); `/admin/reports/generate-monthly` and `/admin/reports/generate-range` routes/forms (`app/routes/admin_reports.py`, `templates/{reports,report_detail}.html`); and `pytest` tests (`tests/test_reports.py`).
 - **Key files:** `server/app/facts.py`, `server/app/render.py`, `server/app/narrative.py`, `server/app/reports.py`, `server/app/routes/admin_reports.py`, `server/app/templates/{reports,report_detail}.html`, `server/tests/test_reports.py`.
 - **Routes/Tables:** `POST /admin/reports/generate-monthly`, `POST /admin/reports/generate-range`; no new tables.
 - **Verification:** `cd server; pytest`, plus manual check on `/admin/reports` vs `/admin/usage`.
+- **Assumptions/Notes:** Tests not run by agent per user instruction.
+
+## PH-09 Summary
+- **Status:** Implemented (verified user `pytest` run, pilot pc test remains).
+- **Built:** PowerShell run, startup-task, backup, and restore scripts; plain-language pilot runbook (with acceptance checklist), consent notice draft, admin guide, employee guide, and known-limits doc; `RETENTION_DAYS` setting (default 400) + `python -m app.cli purge`; and `pytest` test (`tests/test_purge.py`).
+- **Key files:** `scripts/{run_server,install_startup_task,backup,restore}.ps1`, `docs/{PILOT_RUNBOOK,CONSENT_NOTICE,ADMIN_GUIDE,EMPLOYEE_GUIDE,KNOWN_LIMITS}.md`, `server/app/{config,cli}.py`, `server/tests/test_purge.py`.
+- **Routes/Tables/Settings:** Setting `RETENTION_DAYS=400`, CLI `python -m app.cli purge`; no new routes or tables.
+- **Verification:** `cd server; pytest`, plus manual check of `run_server.ps1`, `backup.ps1`/`restore.ps1`, and `python -m app.cli purge`.
 - **Assumptions/Notes:** Tests not run by agent per user instruction.
